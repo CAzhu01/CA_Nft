@@ -31,12 +31,25 @@ contract BeggingContract {
     }
 
   
-    function withdraw() public onlyOwner {
+    /**
+     * @dev Allows the contract owner to withdraw a specific amount of funds.
+     * @param amount The amount in wei to withdraw.
+     */
+    function withdrawAmount(uint256 amount) public onlyOwner {
+        require(amount > 0, "Withdraw amount must be greater than zero.");
+        require(address(this).balance >= amount, "Insufficient balance for the requested amount.");
+
+        (bool success, ) = owner.call{value: amount}("");
+        require(success, "Withdrawal failed.");
+    }
+
+    /**
+     * @dev Allows the contract owner to withdraw the entire balance of the contract.
+     */
+    function withdrawAll() public onlyOwner {
         uint256 balance = address(this).balance;
         require(balance > 0, "No funds to withdraw.");
-
-        // Using .call is the recommended way to send Ether since Solidity 0.8.0.
-        // It is safer than .transfer and .send because it forwards all available gas.
+ 
         (bool success, ) = owner.call{value: balance}("");
         require(success, "Withdrawal failed.");
     }
